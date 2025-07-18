@@ -8,7 +8,7 @@ django = "*"
 djangorestframework = "*"
 django-cors-headers = "*"
 djangorestframework-simplejwt = "*"
-pyautogen = "*"
+ag2 = "*"
 
 [dev-packages]
 
