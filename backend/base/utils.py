@@ -54,48 +54,42 @@ def get_filedata_of_repo(repo_url):
     res = requests.get(file_link)
     return res.text
 
-def list_files_recursive(api_url):
-    files = []
-    response = requests.get(api_url)
+CODE_EXTENSIONS = ("py", "js", "jsx", "cpp")
 
-    if response.status_code == 200:
-        content = response.json()
-        for item in content:
-            if item['type'] == 'file':
-                files.append(item['download_url'])
-            elif item['type'] == 'dir':
-                files.extend(list_files_recursive(item['url']))
-    else:
-        print(response.json())
+
+def _github_headers():
+    token = os.environ.get("GITHUB_TOKEN")
+    return {"Authorization": f"Bearer {token}"} if token else {}
+
+
+def to_contents_api_url(repo_url):
+    """https://github.com/owner/repo -> https://api.github.com/repos/owner/repo/contents"""
+    owner, repo = repo_url.strip("/").split("/")[-2:]
+    return f"https://api.github.com/repos/{owner}/{repo}/contents"
+
+
+def list_code_files(api_url):
+    """Return download URLs of all code files under a GitHub contents API URL."""
+    files = []
+    response = requests.get(api_url, headers=_github_headers())
+    if response.status_code != 200:
+        print(response.text)
+        return files
+    for item in response.json():
+        if item["type"] == "file":
+            if item["download_url"] and item["download_url"].rsplit(".", 1)[-1] in CODE_EXTENSIONS:
+                files.append(item["download_url"])
+        elif item["type"] == "dir":
+            files.extend(list_code_files(item["url"]))
     return files
 
-def get_random_file(api_url):
-    files = []
-    response = requests.get(api_url)
 
-    if response.status_code == 200:
-        content = response.json()
-        for item in content:
-            if item['type'] == 'file':
-                if item['download_url'].split('.')[-1] in ['py','js','jsx','cpp']:
-                    files.append(item['download_url'])
-            elif item['type'] == 'dir':
-                files.extend(list_files_recursive(item['url']))
-    else:
-      print(response.json())
-
-    return random.choice(files)
-
-#NOTE using static because github api is crap
 def get_random_files_from_repo(repo_url):
-    if "notes" in repo_url:
-        return "https://raw.githubusercontent.com/pSN0W/notes-generator/main/backend/convertorFunction/main.cpp"
-    elif "warehouse" in repo_url:
-        return "https://raw.githubusercontent.com/pSN0W/warehouse-optimisation/main/Warehouse/src/warehouse.py"
-    elif "JApi" in repo_url:
-        return "https://raw.githubusercontent.com/pSN0W/JApi/main/convert.py"
-    else:
-        return get_random_file(repo_url)
+    """Pick one random code file from the repo. The LLM rates only this one file."""
+    files = list_code_files(to_contents_api_url(repo_url))
+    if not files:
+        raise Exception(f"No code files found in {repo_url}")
+    return random.choice(files)
 
 @cache
 def extract_info_from_resume(resume_url):

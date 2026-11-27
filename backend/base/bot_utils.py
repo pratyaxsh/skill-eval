@@ -40,8 +40,13 @@ def get_candidate_rating(questions, resume_url):
 def get_complete_project_rating(resume_url):
     project_ratings = {}
     for repo in extract_github_urls(get_resume_from_url(resume_url)):
-        repo_description = get_repo_description(repo)
-        repo_file_data = get_filedata_of_repo(repo)
+        try:
+            repo_description = get_repo_description(repo)
+            repo_file_data = get_filedata_of_repo(repo)
+        except Exception as e:
+            # One broken repo (no README on main, API rate limit) should not fail the whole application.
+            print(f"Skipping {repo}: {e}")
+            continue
         project_description_rating = get_project_rating(repo_description)
         project_code_rating = get_code_file_rating(repo_file_data)
         project_code_rating["complexity"] = project_description_rating["complexity"]
@@ -94,8 +99,9 @@ def get_question_rating(que,resume_url):
     weightage = (score["complexity"] + score["uniqueness"])/20
     
     hr_score = f"Evaluator: {ans_score}, weightage: {score}, final score = "
-    ans_score["technical_skill"] *= weightage
-    ans_score["relevance"] *= weightage
+    for key in ("technical_skill", "relevance"):
+        if ans_score.get(key) is not None:
+            ans_score[key] *= weightage
     hr_score += f"{ans_score}"
     return {"conversation": f"{interview_minute}\n{hr_score}", "score": ans_score}
 

@@ -124,7 +124,8 @@ def create_job(request):
 def get_all_applications(request,pk):
     try:
         job = Job.objects.get(id=pk)
-        JobPermissions().has_object_permission(request,None,job)
+        if not JobPermissions().has_object_permission(request,None,job):
+            return Response({'detail': 'Not allowed'}, status=status.HTTP_403_FORBIDDEN)
         applications = job.get_all_applications()
         serialized_applications = ApplicationBriefSerializer(applications,many=True)
         return Response({"desc":job.description, "applicants": serialized_applications.data})
@@ -138,7 +139,8 @@ def get_all_applications(request,pk):
 def create_application(request,pk):
     try:
         job = Job.objects.get(id=pk)
-        JobPermissions().has_object_permission(request,None,job)
+        if not JobPermissions().has_object_permission(request,None,job):
+            return Response({'detail': 'Not allowed'}, status=status.HTTP_403_FORBIDDEN)
         application = Application.objects.create(
             resume_url=request.data["resume_url"],
             job_id=job
@@ -165,7 +167,8 @@ def create_application(request,pk):
 def get_application(request,pk):
     try:
         application = Application.objects.get(id=pk)
-        ApplicationPermissions().has_object_permission(request,None,application)
+        if not ApplicationPermissions().has_object_permission(request,None,application):
+            return Response({'detail': 'Not allowed'}, status=status.HTTP_403_FORBIDDEN)
         serialized_application = ApplicationSerializer(application,many=False)
 
         return Response(serialized_application.data)
