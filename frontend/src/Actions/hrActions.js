@@ -8,6 +8,7 @@ import {
   CREATE_HR_FAIL,
 } from "../Constants/hrConstants";
 import axios from "axios";
+import { API_URL } from "../config";
 
 export const loginAction = (username, password, email, name, organisation) => async (dispatch) => {
   try {
@@ -21,7 +22,7 @@ export const loginAction = (username, password, email, name, organisation) => as
     };
     // send the HRname and password for authentication
     const { data } = await axios.post(
-      "http://127.0.0.1:8000/api/login/",
+      `${API_URL}/login/`,
       { username, password, email, name, organisation },
       config
     );
@@ -71,7 +72,7 @@ export const createHrAction = (userData) => async (dispatch) => {
     };
     // make a post request with the HR data
     const { data } = await axios.post(
-      "http://127.0.0.1:8000/api/users/create",
+      `${API_URL}/users/create`,
       userData,
       config
     );

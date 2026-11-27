@@ -1,4 +1,5 @@
 import axios from "axios";
+import { API_URL } from "../config";
 
 import {
   JOBS_LIST_REQUEST,
@@ -27,7 +28,7 @@ export const listJobs = () => async (dispatch) => {
         },
       };
       const { data } = await axios.get(
-        "http://127.0.0.1:8000/api/jobs",
+        `${API_URL}/jobs`,
         config
       );
       dataFinal = data;
@@ -68,7 +69,7 @@ export const createJobs = (input_data) => async (dispatch) => {
         },
       };
       const { data } = await axios.post(
-        "http://127.0.0.1:8000/api/jobs/create",
+        `${API_URL}/jobs/create`,
         input_data,
         config
       );
