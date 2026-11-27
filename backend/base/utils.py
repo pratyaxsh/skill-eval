@@ -1,5 +1,6 @@
 from functools import cache
 import json
+import os
 import re
 import requests
 import random
@@ -98,7 +99,10 @@ def get_random_files_from_repo(repo_url):
 
 @cache
 def extract_info_from_resume(resume_url):
-    headers = {"Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiZmNmY2RhMGUtYTVhYi00ZTQ5LWIzODktZjllZjI0ZjMxYjZkIiwidHlwZSI6ImFwaV90b2tlbiJ9.XUkst5DuqGUeIatXhgnxs9X757ihGoMkSoLQ7SffLT4"}
+    api_key = os.environ.get("EDENAI_API_KEY")
+    if not api_key:
+        raise RuntimeError("Set the EDENAI_API_KEY environment variable (Eden AI resume parser).")
+    headers = {"Authorization": f"Bearer {api_key}"}
 
     url="https://api.edenai.run/v2/ocr/resume_parser"
     json_payload={

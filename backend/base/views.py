@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
 
-from utils import extract_info_from_resume
+from .utils import extract_info_from_resume
 
 from .serializers import ApplicationBriefSerializer,UserSerializerWithToken, JobSerializer, ApplicationSerializer
 from .models import User,Job, Application

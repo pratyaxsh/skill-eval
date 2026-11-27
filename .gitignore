@@ -1,9 +1,24 @@
-# Django #
+# Python
+*.pyc
+__pycache__/
+.venv/
+venv/
+
+# Django
 *.log
 *.pot
-*.pyc
-__pycache__
 db.sqlite3
-media
-migrations
-backend/.cache
+media/
+
+# autogen LLM response cache
+backend/.cache/
+
+# Secrets
+.env
+*.env
+!.env.example
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
