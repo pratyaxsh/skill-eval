@@ -4,11 +4,12 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
-django = "*"
+django = "==4.2.7"
 djangorestframework = "*"
 django-cors-headers = "*"
 djangorestframework-simplejwt = "*"
-pyautogen = "*"
+pyautogen = "==0.1.14"  # code uses the 0.1.x API (api_base, request_timeout)
+requests = "*"
 
 [dev-packages]
 
